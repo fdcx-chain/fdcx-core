@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: FearDC Security Policy
-    url: https://github.com/RoLex/fdcx-chain/blob/master/SECURITY.md
+    url: https://github.com/fdcx-chain/fdcx-core/blob/master/SECURITY.md
     about: View security policy
   - name: FearDC homepage
     url: https://feardc.net
