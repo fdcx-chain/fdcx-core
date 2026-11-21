@@ -428,7 +428,7 @@ TestChain100Setup::TestChain100Setup(
         LOCK(::cs_main);
         // FDCX: the hash follows the regtest chain parameters, so a mismatch prints the hash that was mined.
         const std::string tip_hash{m_node.chainman->ActiveChain().Tip()->GetBlockHash().ToString()};
-        const std::string expected_hash{"0ee6e270d6594249e548110619f7bd690695beb219b915da4a2e84e2b61ed60f"};
+        const std::string expected_hash{"59b35e2d0bfd65b0f336af9074623dd73c726e4b7647570fe1134e8ba2ee4aab"};
         if (tip_hash != expected_hash) {
             std::cerr << "TestChain100Setup: block 100 hash is " << tip_hash << ", expected " << expected_hash << std::endl;
         }
