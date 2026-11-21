@@ -33,12 +33,12 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
  * FDCX per-block retarget, aserti3-2d of Bitcoin Cash with block 1 as anchor.
  *
  * The target doubles for every half_life the chain is behind schedule and halves for every half_life it is
- * ahead: ref_target * 2^((time_diff - spacing * height_diff) / half_life), in 16.16 fixed point with the
- * cubic 2^x approximation of the spec, so every node gets the same bits.
+ * ahead: ref_target * 2^((time_diff - spacing * (height_diff + 1)) / half_life), in 16.16 fixed point with
+ * the cubic 2^x approximation of the spec, so every node gets the same bits.
  *
  * @param[in] ref_target  target of the anchor block, 0 < ref_target <= pow_limit
  * @param[in] spacing     target block spacing in seconds
- * @param[in] time_diff   time of the previous block minus time of the anchor block
+ * @param[in] time_diff   time of the previous block minus time of the anchor block's parent
  * @param[in] height_diff height of the previous block minus height of the anchor block, >= 0
  * @param[in] pow_limit   easiest target allowed
  * @param[in] half_life   seconds of schedule difference that double or halve the target, > 0

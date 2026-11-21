@@ -12,7 +12,8 @@ tracked in git until the first tagged release.
 ### Changed
 - **Merged Bitcoin Core v32.1.**
 - **Difficulty retarget on every block.** Mainnet and testnet use aserti3-2d of Bitcoin Cash, anchored on
-  block 1, half-life 288 blocks (4.8 hours), instead of Bitcoin's retarget every 20,160 blocks.
+  block 1 and timed from the genesis block, half-life 288 blocks (4.8 hours), instead of Bitcoin's retarget
+  every 20,160 blocks.
 - **PoW: SHA-256d → FDCXHash.** `CBlockHeader::GetPoWHash()` and the consensus check sites route
   through **FDCXHash** — a FishHash-family algorithm (BLAKE3 + the FishHash mix), in the
   `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0) and regression-checked by `fdcxhash_selftest`. The coin-specific

@@ -19,7 +19,8 @@ arith_uint256 CalculateASERT(const arith_uint256& ref_target, int64_t spacing, i
 
     // Exponent in 16.16 fixed point; integer division truncates, the arithmetic shift below takes the floor,
     // so exponent = shifts * 65536 + frac with frac in [0, 65535] (C++20 defines >> on negative numbers).
-    const int64_t exponent = ((time_diff - spacing * height_diff) * 65536) / half_life;
+    // time_diff starts at the anchor's parent, so the schedule counts height_diff + 1 spacings.
+    const int64_t exponent = ((time_diff - spacing * (height_diff + 1)) * 65536) / half_life;
     int64_t shifts = exponent >> 16;
     const uint64_t frac = uint16_t(exponent);
 
@@ -59,7 +60,8 @@ arith_uint256 CalculateASERT(const arith_uint256& ref_target, int64_t spacing, i
 }
 
 // FDCX: target of the next block with the per-block retarget. Block 1 is the anchor: it gets the target of the
-// genesis block (at most the limit), and every later block is measured against its time and target.
+// genesis block (at most the limit), and every later block is measured against its target and the time of the
+// genesis block, as in the aserti3-2d spec; the miner of block 1 can not move that time.
 static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params& params)
 {
     const arith_uint256 pow_limit = UintToArith256(params.powLimit);
@@ -92,7 +94,7 @@ static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, cons
         ref_target = pow_limit;
     }
 
-    const int64_t time_diff = pindexLast->GetBlockTime() - anchor->GetBlockTime();
+    const int64_t time_diff = pindexLast->GetBlockTime() - anchor->pprev->GetBlockTime();
     const int64_t height_diff = pindexLast->nHeight - anchor->nHeight;
     return CalculateASERT(ref_target, params.nPowTargetSpacing, time_diff, height_diff, pow_limit, params.nASERTHalfLife).GetCompact();
 }
