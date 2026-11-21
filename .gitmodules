@@ -1,0 +1,3 @@
+[submodule "src/fdcx-hash"]
+	path = src/fdcx-hash
+	url = https://github.com/fdcx-chain/fdcx-hash.git

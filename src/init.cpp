@@ -187,7 +187,7 @@ static constexpr int MIN_CORE_FDS = MIN_LEVELDB_FDS + NUM_FDS_MESSAGE_CAPTURE;
 /**
  * The PID file facilities.
  */
-static const char* BITCOIN_PID_FILENAME = "bitcoind.pid";
+static const char* BITCOIN_PID_FILENAME = "fdcxd.pid";
 /**
  * True if this process has created a PID file.
  * Used to determine whether we should remove the PID file on shutdown.
@@ -2275,7 +2275,11 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
         onion_service_target = connOptions.vBinds.front();
     } else {
         onion_service_target = DefaultOnionServiceTarget(default_bind_port_onion);
-        connOptions.onion_binds.push_back(onion_service_target);
+        // FDCX is TCP-only and its RPC port is P2P+1, which is exactly the default onion
+        // target (P2P+1). Binding it unconditionally collides with the RPC server and kills
+        // the P2P listener. Only reserve/bind the onion target when Tor is actually enabled.
+        if (listenonion)
+            connOptions.onion_binds.push_back(onion_service_target);
     }
 
     if (listenonion) {

@@ -8,6 +8,11 @@
 !/build-aux
 !/build_msvc
 
+# fdcx-miner build output
+/src/fdcx-miner*/**/build/
+/src/fdcx-miner*/cfg.log
+/src/fdcx-miner*/build.log
+
 *.pyc
 
 # Only ignore unexpected patches
@@ -27,3 +32,7 @@ target/
 /guix-build-*
 
 /ci/scratch/
+/fdcx/
+
+# Peek-only reference clone (unlicensed upstream) — never commit
+/fish-hash-miner/

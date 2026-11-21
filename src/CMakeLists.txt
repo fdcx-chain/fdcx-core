@@ -59,6 +59,7 @@ target_link_libraries(bitcoin_clientversion
 add_dependencies(bitcoin_clientversion generate_build_info)
 
 add_subdirectory(crypto)
+add_subdirectory(fdcx-hash)
 add_subdirectory(util)
 if(ENABLE_IPC)
   add_subdirectory(ipc)
@@ -84,6 +85,7 @@ target_link_libraries(bitcoin_consensus
     core_interface
     bitcoin_crypto
     secp256k1
+    FDCXHash
 )
 
 if(WITH_ZMQ)
@@ -441,4 +443,37 @@ endif()
 
 if(BUILD_FUZZ_BINARY)
   add_subdirectory(test/fuzz)
+endif()
+
+# FDCX: rebrand the produced binary filenames (CMake targets keep their upstream
+# names internally so all link/install references stay valid; only OUTPUT_NAME changes).
+if(TARGET bitcoin)
+  set_target_properties(bitcoin PROPERTIES OUTPUT_NAME fdcx)
+endif()
+if(TARGET bitcoind)
+  set_target_properties(bitcoind PROPERTIES OUTPUT_NAME fdcxd)
+endif()
+if(TARGET bitcoin-node)
+  set_target_properties(bitcoin-node PROPERTIES OUTPUT_NAME fdcx-node)
+endif()
+if(TARGET bitcoin-cli)
+  set_target_properties(bitcoin-cli PROPERTIES OUTPUT_NAME fdcx-cli)
+endif()
+if(TARGET bitcoin-tx)
+  set_target_properties(bitcoin-tx PROPERTIES OUTPUT_NAME fdcx-tx)
+endif()
+if(TARGET bitcoin-util)
+  set_target_properties(bitcoin-util PROPERTIES OUTPUT_NAME fdcx-util)
+endif()
+if(TARGET bitcoin-wallet)
+  set_target_properties(bitcoin-wallet PROPERTIES OUTPUT_NAME fdcx-wallet)
+endif()
+if(TARGET bitcoin-chainstate)
+  set_target_properties(bitcoin-chainstate PROPERTIES OUTPUT_NAME fdcx-chainstate)
+endif()
+if(TARGET bitcoin-qt)
+  set_target_properties(bitcoin-qt PROPERTIES OUTPUT_NAME fdcx-qt)
+endif()
+if(TARGET bitcoin-gui)
+  set_target_properties(bitcoin-gui PROPERTIES OUTPUT_NAME fdcx-gui)
 endif()

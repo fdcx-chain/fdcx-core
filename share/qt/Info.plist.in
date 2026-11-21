@@ -11,7 +11,7 @@
   </array>
 
   <key>CFBundleIconFile</key>
-  <string>bitcoin.icns</string>
+  <string>fdcx.icns</string>
 
   <key>CFBundlePackageType</key>
   <string>APPL</string>
@@ -54,7 +54,7 @@
       <string>org.bitcoin.BitcoinPayment</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>bitcoin</string>
+        <string>fdcx</string>
       </array>
     </dict>
   </array>

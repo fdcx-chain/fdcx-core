@@ -46,13 +46,13 @@ inline constexpr int TOOLTIP_WRAP_THRESHOLD = 80;
 /* Number of frames in spinner animation */
 #define SPINNER_FRAMES 36
 
-#define QAPP_ORG_NAME "Bitcoin"
-#define QAPP_ORG_DOMAIN "bitcoin.org"
-#define QAPP_APP_NAME_DEFAULT "Bitcoin-Qt"
-#define QAPP_APP_NAME_TESTNET "Bitcoin-Qt-testnet"
-#define QAPP_APP_NAME_TESTNET4 "Bitcoin-Qt-testnet4"
-#define QAPP_APP_NAME_SIGNET "Bitcoin-Qt-signet"
-#define QAPP_APP_NAME_REGTEST "Bitcoin-Qt-regtest"
+#define QAPP_ORG_NAME "FearDC"
+#define QAPP_ORG_DOMAIN "feardc.net"
+#define QAPP_APP_NAME_DEFAULT "FearDC-Qt"
+#define QAPP_APP_NAME_TESTNET "FearDC-Qt-testnet"
+#define QAPP_APP_NAME_TESTNET4 "FearDC-Qt-testnet4"
+#define QAPP_APP_NAME_SIGNET "FearDC-Qt-signet"
+#define QAPP_APP_NAME_REGTEST "FearDC-Qt-regtest"
 
 /* One gigabyte (GB) in bytes */
 inline constexpr uint64_t GB_BYTES{1'000'000'000};

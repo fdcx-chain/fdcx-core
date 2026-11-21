@@ -58,6 +58,10 @@ public:
 
     uint256 GetHash() const;
 
+    // Proof-of-work hash of the 80-byte header via FDCXHash (distinct from GetHash(), which is
+    // the SHA-256d block identifier). Only this is compared against the difficulty target.
+    uint256 GetPoWHash() const;
+
     NodeSeconds Time() const
     {
         return NodeSeconds{std::chrono::seconds{nTime}};

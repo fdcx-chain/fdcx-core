@@ -11,9 +11,100 @@
 #include <uint256.h>
 #include <util/check.h>
 
+arith_uint256 CalculateASERT(const arith_uint256& ref_target, int64_t spacing, int64_t time_diff, int64_t height_diff, const arith_uint256& pow_limit, int64_t half_life)
+{
+    assert(ref_target > 0 && ref_target <= pow_limit);
+    assert(height_diff >= 0);
+    assert(half_life > 0);
+
+    // Exponent in 16.16 fixed point; integer division truncates, the arithmetic shift below takes the floor,
+    // so exponent = shifts * 65536 + frac with frac in [0, 65535] (C++20 defines >> on negative numbers).
+    const int64_t exponent = ((time_diff - spacing * height_diff) * 65536) / half_life;
+    int64_t shifts = exponent >> 16;
+    const uint64_t frac = uint16_t(exponent);
+
+    // 65536 * 2^(frac / 65536) by the cubic of the aserti3-2d spec, at most 0.013% off; the sum fits in 64 bits.
+    const uint32_t factor = 65536 + ((195766423245049ull * frac + 971821376ull * frac * frac + 5127ull * frac * frac * frac + (1ull << 47)) >> 48);
+
+    // A limit near 2^256 (testnet) times a factor up to 2^17 would leave 256 bits, so the division by 65536
+    // comes first there; real targets keep far more than 16 bits below the cut.
+    arith_uint256 next_target;
+
+    if (ref_target.bits() + 17 > 256) {
+        next_target = (ref_target >> 16) * factor;
+    } else {
+        next_target = ref_target * factor;
+        shifts -= 16;
+    }
+
+    if (shifts <= 0) {
+        if (shifts <= -256) {
+            next_target = arith_uint256{0};
+        } else {
+            next_target >>= static_cast<unsigned int>(-shifts);
+        }
+    } else if ((shifts >= 256) || (((next_target << static_cast<int>(shifts)) >> static_cast<int>(shifts)) != next_target)) {
+        next_target = pow_limit; // chain is so far behind that any target would be easier than the limit
+    } else {
+        next_target <<= static_cast<unsigned int>(shifts);
+    }
+
+    if (next_target == 0) {
+        next_target = arith_uint256{1};
+    } else if (next_target > pow_limit) {
+        next_target = pow_limit;
+    }
+
+    return next_target;
+}
+
+// FDCX: target of the next block with the per-block retarget. Block 1 is the anchor: it gets the target of the
+// genesis block (at most the limit), and every later block is measured against its time and target.
+static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params& params)
+{
+    const arith_uint256 pow_limit = UintToArith256(params.powLimit);
+
+    // Testnet rule stays: a block more than two spacings after the one before may be mined at the limit.
+    // ASERT reads only the anchor's target, so such a block never changes the target of the next one.
+    if (params.fPowAllowMinDifficultyBlocks && pblock->GetBlockTime() > pindexLast->GetBlockTime() + params.nPowTargetSpacing * 2) {
+        return pow_limit.GetCompact();
+    }
+
+    const CBlockIndex* anchor = pindexLast->GetAncestor(1);
+
+    if (anchor == nullptr) { // previous block is the genesis block, the next one is the anchor
+        bool negative, overflow;
+        arith_uint256 start;
+        start.SetCompact(pindexLast->nBits, &negative, &overflow);
+
+        if (negative || overflow || start == 0 || start > pow_limit) {
+            start = pow_limit;
+        }
+
+        return start.GetCompact();
+    }
+
+    bool negative, overflow;
+    arith_uint256 ref_target;
+    ref_target.SetCompact(anchor->nBits, &negative, &overflow);
+
+    if (negative || overflow || ref_target == 0 || ref_target > pow_limit) { // a stored anchor passed the same check
+        ref_target = pow_limit;
+    }
+
+    const int64_t time_diff = pindexLast->GetBlockTime() - anchor->GetBlockTime();
+    const int64_t height_diff = pindexLast->nHeight - anchor->nHeight;
+    return CalculateASERT(ref_target, params.nPowTargetSpacing, time_diff, height_diff, pow_limit, params.nASERTHalfLife).GetCompact();
+}
+
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)
 {
     assert(pindexLast != nullptr);
+
+    if (params.nASERTHalfLife > 0) {
+        return GetNextASERTWorkRequired(pindexLast, pblock, params);
+    }
+
     unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
 
     // Only change once per difficulty adjustment interval
@@ -89,6 +180,10 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
 bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t height, uint32_t old_nbits, uint32_t new_nbits)
 {
     if (params.fPowAllowMinDifficultyBlocks) return true;
+
+    // FDCX: the per-block retarget changes the target on every block, by an amount that only the timestamps
+    // bound, so no fixed factor here can tell a valid chain from an invalid one.
+    if (params.nASERTHalfLife > 0) return true;
 
     if (height % params.DifficultyAdjustmentInterval() == 0) {
         int64_t smallest_timespan = params.nPowTargetTimespan/4;

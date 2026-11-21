@@ -1,0 +1,46 @@
+# Changelog
+
+Notable changes to the **FDCX (FearDC)** node. Upstream Bitcoin Core release notes are in
+[doc/release-notes/](doc/release-notes) and [doc/release-notes.md](doc/release-notes.md).
+
+## [Unreleased]
+
+Pre-release. FDCX is Bitcoin Core forked into a fresh proof-of-work currency — a custom
+ASIC-resistant PoW, its own network identity, and its own seed infrastructure. Development is
+tracked in git until the first tagged release.
+
+### Changed
+- **Merged Bitcoin Core v32.1.**
+- **Difficulty retarget on every block.** Mainnet and testnet use aserti3-2d of Bitcoin Cash, anchored on
+  block 1, half-life 288 blocks (4.8 hours), instead of Bitcoin's retarget every 20,160 blocks.
+- **PoW: SHA-256d → FDCXHash.** `CBlockHeader::GetPoWHash()` and the consensus check sites route
+  through **FDCXHash** — a FishHash-family algorithm (BLAKE3 + the FishHash mix), in the
+  `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0) and regression-checked by `fdcxhash_selftest`. The coin-specific
+  light-cache seed `SHA-256("FDCXHash v1")` keeps FDCX off the stock-FishHash rental market. No
+  extra block-header fields (fixed dataset).
+- **Peer discovery is DNS-only.** Mainnet and testnet resolve `seed-base`, `seed-phobos` and
+  `seed-deimos.feardc.net` (`vSeeds`); there are no hardcoded fixed-seed IPs, so a change of
+  hosting provider never needs a client update. All Bitcoin DNS and fixed seeds are gone — a node
+  never contacts the Bitcoin network.
+- **User-facing rebrand (surface only).** Fee-rate display reads `fearcent/vB` and `FDCX/kvB`
+  (from `CURRENCY_ATOM`/`CURRENCY_UNIT`); the RPC help/error strings that hardcoded `sat/vB` and
+  `1BTC/kvB` are updated to match. GUI and installer icon assets are renamed `bitcoin*` → `fdcx*`,
+  and the Windows GUI executable metadata is de-branded (`fdcx-qt.exe`). Internal C++ symbols,
+  source filenames and code comments stay upstream-aligned so upstream security fixes cherry-pick
+  cleanly.
+
+### Fixed
+- **GUI: restore-from-tray keeps the maximized state.** A window minimized to the tray while
+  maximized returned as a small normal window — `GUIUtil::bringToFront()` always called
+  `showNormal()`, which clears the `WindowMaximized` bit that a minimized-from-maximized window
+  retains. It now restores with `showMaximized()` when that bit is set.
+- **GUI: first-run intro shows FDCX's real launch year.** The welcome screen's "earliest
+  transactions in `<year>`" was Bitcoin's hardcoded `2009`; it now derives the year from the
+  genesis block's timestamp, so it's correct per network (and auto-correct once the mainnet
+  genesis is mined).
+
+### Removed
+- **Fixed-seed subsystem.** Deleted `src/chainparamsseeds.h` and `contrib/seeds/`
+  (`generate-seeds.py`, `makeseeds.py`, the node lists) — unused under DNS-only seeding.
+- **The Bitcoin `.xpm` icon set** (`share/pixmaps/*.xpm`) — never compiled in, and XPM lacks an
+  alpha channel; the GUI icon is PNG (via the Qt resource) and Windows uses `.ico`.

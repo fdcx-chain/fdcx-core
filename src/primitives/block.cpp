@@ -5,7 +5,9 @@
 
 #include <primitives/block.h>
 
+#include <fdcx-hash/fdcxhash.h>
 #include <hash.h>
+#include <streams.h>
 #include <tinyformat.h>
 
 #include <memory>
@@ -14,6 +16,21 @@
 uint256 CBlockHeader::GetHash() const
 {
     return (HashWriter{} << *this).GetHash();
+}
+
+uint256 CBlockHeader::GetPoWHash() const
+{
+    // Serialize the 80-byte header exactly as it is hashed for consensus.
+    DataStream ss;
+    ss << *this;
+
+    // FDCXHash light-cache context, built once on first use (thread-safe static init).
+    static FDCXHash::fdcxhash_context* const ctx = FDCXHash::get_context(/*full=*/false);
+
+    uint256 powhash;
+    FDCXHash::hash(powhash.begin(), ctx,
+                   reinterpret_cast<const uint8_t*>(ss.data()), ss.size());
+    return powhash;
 }
 
 std::string CBlock::ToString() const

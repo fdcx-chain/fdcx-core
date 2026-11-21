@@ -123,6 +123,11 @@ struct Params {
     bool fPowNoRetargeting;
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
+    /**
+     * FDCX: half-life of the per-block difficulty retarget (aserti3-2d of Bitcoin Cash, anchored on block 1),
+     * in seconds. 0 keeps the Bitcoin retarget every DifficultyAdjustmentInterval() blocks.
+     */
+    int64_t nASERTHalfLife{0};
     std::chrono::seconds PowTargetSpacing() const
     {
         return std::chrono::seconds{nPowTargetSpacing};
