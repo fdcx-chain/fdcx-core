@@ -980,10 +980,7 @@ bool AppInitParameterInteraction(const ArgsManager& args)
         return InitError(errors);
     }
 
-    // Testnet3 deprecation warning
-    if (chain == ChainType::TESTNET) {
-        LogInfo("Warning: Support for testnet3 is deprecated and will be removed in an upcoming release. Consider switching to testnet4.\n");
-    }
+    // FDCX: testnet3 is the FDCX testnet, Bitcoin's testnet3 deprecation warning does not apply.
 
     // Warn if unrecognized section name are present in the config file.
     bilingual_str warnings;

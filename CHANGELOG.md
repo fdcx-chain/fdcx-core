@@ -19,6 +19,8 @@ tracked in git until the first tagged release.
   72 MH/s, independent of the genesis block's bits.
 - **New testnet genesis** (`bcaff5c7…`, 2026-11-22) so the per-block retarget counts from a current time;
   testnet block 1 starts at difficulty 1/4, also when it comes more than two minutes after the genesis.
+- **Mainnet starts from zero:** no minimum chain work or assumed-valid block yet, no Bitcoin UTXO snapshots
+  or transaction statistics; headers-sync limits computed for 1-minute blocks. No testnet3 deprecation warning.
 - **PoW: SHA-256d → FDCXHash.** `CBlockHeader::GetPoWHash()` and the consensus check sites route
   through **FDCXHash** — a FishHash-family algorithm (BLAKE3 + the FishHash mix), in the
   `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0) and regression-checked by `fdcxhash_selftest`. The coin-specific
