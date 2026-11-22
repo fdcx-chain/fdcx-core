@@ -45,6 +45,7 @@ add_executable(test_bitcoin
   denialofservice_tests.cpp
   descriptor_tests.cpp
   disconnected_transactions.cpp
+  fdcx_tests.cpp # FDCX: own rules (emission, identity, genesis, difficulty)
   fees_util_tests.cpp
   feefrac_tests.cpp
   feerounder_tests.cpp

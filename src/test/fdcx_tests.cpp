@@ -1,0 +1,213 @@
+// Copyright (c) 2026-present The FearDC developers
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or http://www.opensource.org/licenses/mit-license.php.
+
+// FDCX: tests of the FDCX rules (emission, network identity, genesis, difficulty floor and start, per-block
+// retarget). Bitcoin's own tests stay unchanged so upstream merges stay clean; the ones that expect Bitcoin
+// values are listed as known failures outside the repo.
+
+#include <arith_uint256.h>
+#include <chain.h>
+#include <chainparams.h>
+#include <consensus/amount.h>
+#include <pow.h>
+#include <primitives/block.h>
+#include <test/util/setup_common.h>
+#include <uint256.h>
+#include <util/chaintype.h>
+#include <validation.h>
+
+#include <boost/test/unit_test.hpp>
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace {
+
+// blocks[i] at start_time + i * spacing, linked by pprev; genesis gets genesis_bits, the others bits
+void MakeChain(std::vector<CBlockIndex>& blocks, uint32_t start_time, int64_t spacing, uint32_t genesis_bits, uint32_t bits)
+{
+    for (size_t i = 0; i < blocks.size(); ++i) {
+        blocks[i].pprev = i ? &blocks[i - 1] : nullptr;
+        blocks[i].nHeight = static_cast<int>(i);
+        blocks[i].nTime = static_cast<uint32_t>(start_time + static_cast<int64_t>(i) * spacing);
+        blocks[i].nBits = i ? bits : genesis_bits;
+    }
+}
+
+} // namespace
+
+BOOST_FIXTURE_TEST_SUITE(fdcx_tests, BasicTestingSetup)
+
+BOOST_AUTO_TEST_CASE(fdcx_emission)
+{
+    const auto params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const auto& consensus = params->GetConsensus();
+
+    // flat 64 FDCX for heights 1..52,116,287, nothing before and after
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(0, consensus), 0);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(1, consensus), 64 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(52116287, consensus), 64 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(52116288, consensus), 0);
+
+    // the cap is exactly the sum of all subsidies
+    BOOST_CHECK_EQUAL(int64_t{52116287} * 64 * COIN, MAX_MONEY);
+    BOOST_CHECK_EQUAL(MAX_MONEY, int64_t{3335442368} * COIN);
+    BOOST_CHECK(MoneyRange(MAX_MONEY));
+    BOOST_CHECK(!MoneyRange(MAX_MONEY + 1));
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_network_identity)
+{
+    const auto main_params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const auto test_params = CreateChainParams(*m_node.args, ChainType::TESTNET);
+    const auto reg_params = CreateChainParams(*m_node.args, ChainType::REGTEST);
+
+    BOOST_CHECK_EQUAL(main_params->Bech32HRP(), "fdcx");
+    BOOST_CHECK_EQUAL(test_params->Bech32HRP(), "tfdcx");
+    BOOST_CHECK_EQUAL(reg_params->Bech32HRP(), "rfdcx");
+
+    BOOST_CHECK(main_params->Base58Prefix(CChainParams::PUBKEY_ADDRESS) == std::vector<unsigned char>{35});
+    BOOST_CHECK(main_params->Base58Prefix(CChainParams::SCRIPT_ADDRESS) == std::vector<unsigned char>{40});
+    BOOST_CHECK(main_params->Base58Prefix(CChainParams::SECRET_KEY) == std::vector<unsigned char>{163});
+
+    BOOST_CHECK_EQUAL(main_params->GetDefaultPort(), 3327);
+    BOOST_CHECK_EQUAL(test_params->GetDefaultPort(), 13327);
+    BOOST_CHECK_EQUAL(reg_params->GetDefaultPort(), 13444);
+
+    // DNS seeds only, never Bitcoin's; testnet has its own name, never the mainnet seeds
+    BOOST_CHECK(main_params->FixedSeeds().empty());
+    BOOST_CHECK(test_params->FixedSeeds().empty());
+    BOOST_CHECK(!main_params->DNSSeeds().empty());
+
+    for (const auto& seed : main_params->DNSSeeds()) {
+        BOOST_CHECK(seed.ends_with(".feardc.net."));
+    }
+
+    BOOST_CHECK(test_params->DNSSeeds() == std::vector<std::string>{"testnet-seed.feardc.net."});
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_genesis)
+{
+    const auto test_params = CreateChainParams(*m_node.args, ChainType::TESTNET);
+    const CBlock& test_genesis = test_params->GenesisBlock();
+    BOOST_CHECK_EQUAL(test_genesis.GetHash().ToString(), "bcaff5c768de17bbe84be0559143324eff609268519dca3e0bf934b870006583");
+    BOOST_CHECK_EQUAL(test_genesis.nTime, 1795336056U);
+    BOOST_CHECK(CheckProofOfWork(test_genesis.GetPoWHash(), test_genesis.nBits, test_params->GetConsensus()));
+
+    const auto reg_params = CreateChainParams(*m_node.args, ChainType::REGTEST);
+    const CBlock& reg_genesis = reg_params->GenesisBlock();
+    BOOST_CHECK_EQUAL(reg_genesis.GetHash().ToString(), "31c66469e9ff657e736aeedfeaf172e98625bb70112e399cb72853b2f7dd4b46");
+    BOOST_CHECK(CheckProofOfWork(reg_genesis.GetPoWHash(), reg_genesis.nBits, reg_params->GetConsensus()));
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_difficulty_floor_and_start)
+{
+    const auto main_params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const auto& main_consensus = main_params->GetConsensus();
+    BOOST_CHECK_EQUAL(UintToArith256(main_consensus.powLimit).GetCompact(), 0x1e00ffffU); // difficulty 1/256
+    BOOST_CHECK_EQUAL(main_consensus.nASERTStartBits, 0x1d00ffffU);                       // difficulty 1
+    BOOST_CHECK_EQUAL(main_consensus.nASERTHalfLife, 288 * 60);
+    BOOST_CHECK_EQUAL(main_consensus.nPowTargetSpacing, 60);
+    BOOST_CHECK(!main_consensus.fPowAllowMinDifficultyBlocks);
+
+    const auto test_params = CreateChainParams(*m_node.args, ChainType::TESTNET);
+    const auto& test_consensus = test_params->GetConsensus();
+    BOOST_CHECK_EQUAL(test_consensus.nASERTStartBits, 0x1d03fffcU); // difficulty 1/4
+    BOOST_CHECK_EQUAL(test_consensus.nASERTHalfLife, 288 * 60);
+    BOOST_CHECK(test_consensus.fPowAllowMinDifficultyBlocks);
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_asert_formula)
+{
+    const auto params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const auto& consensus = params->GetConsensus();
+    const arith_uint256 pow_limit = UintToArith256(consensus.powLimit);
+    const int64_t spacing = consensus.nPowTargetSpacing;
+    const int64_t half_life = consensus.nASERTHalfLife;
+
+    arith_uint256 ref;
+    ref.SetCompact(0x1d00ffff);
+    const int64_t height_diff = 1000;
+    const int64_t on_time = spacing * (height_diff + 1); // time from the anchor's parent
+
+    // on schedule the target stays, one half-life behind it doubles, one ahead it halves
+    BOOST_CHECK(CalculateASERT(ref, spacing, on_time, height_diff, pow_limit, half_life) == ref);
+    BOOST_CHECK(CalculateASERT(ref, spacing, on_time + half_life, height_diff, pow_limit, half_life) == (ref << 1));
+    BOOST_CHECK(CalculateASERT(ref, spacing, on_time - half_life, height_diff, pow_limit, half_life) == (ref >> 1));
+
+    // far behind it stops at the floor, far ahead it never reaches 0
+    BOOST_CHECK(CalculateASERT(ref, spacing, on_time + 1000 * half_life, height_diff, pow_limit, half_life) == pow_limit);
+    BOOST_CHECK(CalculateASERT(ref, spacing, on_time - 1000 * half_life, height_diff, pow_limit, half_life) == arith_uint256{1});
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_asert_mainnet_chain)
+{
+    const auto params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const auto& consensus = params->GetConsensus();
+    const uint32_t genesis_time = 1800000000;
+    const uint32_t start_bits = consensus.nASERTStartBits;
+    const uint32_t step = static_cast<uint32_t>(consensus.nPowTargetSpacing);
+    const uint32_t half_life = static_cast<uint32_t>(consensus.nASERTHalfLife);
+
+    std::vector<CBlockIndex> blocks(101);
+    MakeChain(blocks, genesis_time, consensus.nPowTargetSpacing, 0x1e00ffff, start_bits);
+    CBlockHeader next;
+
+    // block 1 starts at nASERTStartBits, not at the genesis bits
+    next.nTime = blocks[0].nTime + step;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[0], &next, consensus), start_bits);
+
+    // a chain on schedule keeps the start target
+    next.nTime = blocks[100].nTime + step;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[100], &next, consensus), start_bits);
+
+    // the timestamp of block 1 does not move the schedule, it counts from the genesis
+    blocks[1].nTime = genesis_time + 1;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[100], &next, consensus), start_bits);
+
+    // one half-life behind schedule: the target doubles, and that step is allowed
+    blocks[100].nTime += half_life;
+    arith_uint256 doubled;
+    doubled.SetCompact(start_bits);
+    doubled <<= 1;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[100], &next, consensus), doubled.GetCompact());
+    BOOST_CHECK(PermittedDifficultyTransition(consensus, 101, start_bits, doubled.GetCompact()));
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_asert_testnet_rules)
+{
+    const auto params = CreateChainParams(*m_node.args, ChainType::TESTNET);
+    const auto& consensus = params->GetConsensus();
+    const arith_uint256 pow_limit = UintToArith256(consensus.powLimit);
+    const int64_t spacing = consensus.nPowTargetSpacing;
+    const uint32_t step = static_cast<uint32_t>(spacing);
+    const uint32_t genesis_time = 1800000000;
+    const uint32_t start_bits = consensus.nASERTStartBits;
+
+    std::vector<CBlockIndex> blocks(3);
+    MakeChain(blocks, genesis_time, spacing, pow_limit.GetCompact(), start_bits);
+    CBlockHeader next;
+
+    // block 1 hours after the genesis still gets the start target, the min-difficulty rule does not touch it
+    next.nTime = genesis_time + 10 * 3600;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[0], &next, consensus), start_bits);
+
+    // a later block more than two spacings after the one before may be mined at the limit
+    blocks[1].nTime = genesis_time + 10 * 3600;
+    next.nTime = blocks[1].nTime + 3 * step;
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[1], &next, consensus), pow_limit.GetCompact());
+
+    // the block after such a limit block follows ASERT from the anchor (block 1), not from the limit block
+    blocks[2].nTime = blocks[1].nTime + 3 * step;
+    blocks[2].nBits = pow_limit.GetCompact();
+    next.nTime = blocks[2].nTime + step;
+    arith_uint256 start;
+    start.SetCompact(start_bits);
+    const unsigned int expected = CalculateASERT(start, spacing, blocks[2].nTime - genesis_time, 1, pow_limit, consensus.nASERTHalfLife).GetCompact();
+    BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[2], &next, consensus), expected);
+    BOOST_CHECK(expected != pow_limit.GetCompact());
+}
+
+BOOST_AUTO_TEST_SUITE_END()
