@@ -22,8 +22,8 @@ tracked in git until the first tagged release.
   `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0) and regression-checked by `fdcxhash_selftest`. The coin-specific
   light-cache seed `SHA-256("FDCXHash v1")` keeps FDCX off the stock-FishHash rental market. No
   extra block-header fields (fixed dataset).
-- **Peer discovery is DNS-only.** Mainnet and testnet resolve `seed-base`, `seed-phobos` and
-  `seed-deimos.feardc.net` (`vSeeds`); there are no hardcoded fixed-seed IPs, so a change of
+- **Peer discovery is DNS-only.** Mainnet resolves `seed-base`, `seed-phobos` and
+  `seed-deimos.feardc.net`, testnet its own `testnet-seed.feardc.net` (`vSeeds`); there are no hardcoded fixed-seed IPs, so a change of
   hosting provider never needs a client update. All Bitcoin DNS and fixed seeds are gone — a node
   never contacts the Bitcoin network.
 - **User-facing rebrand (surface only).** Fee-rate display reads `fearcent/vB` and `FDCX/kvB`

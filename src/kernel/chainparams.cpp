@@ -308,11 +308,10 @@ public:
         assert(consensus.hashGenesisBlock == uint256{"70ddbdff26bdfa3aaf080afd3e077810cb42a0de5d83f382d629a5f369d944ba"});
         assert(genesis.hashMerkleRoot == uint256{"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"});
 
-        // FDCX DNS seeds.
+        // FDCX: own DNS seed name for testnet, never the mainnet seeds; it points at whichever boxes run testnet,
+        // so moving testnet to other boxes is a DNS change only.
         vSeeds.clear();
-        vSeeds.emplace_back("seed-base.feardc.net.");
-        vSeeds.emplace_back("seed-phobos.feardc.net.");
-        vSeeds.emplace_back("seed-deimos.feardc.net.");
+        vSeeds.emplace_back("testnet-seed.feardc.net.");
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,111);
         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,196);
