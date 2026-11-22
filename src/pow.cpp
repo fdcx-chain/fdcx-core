@@ -66,15 +66,10 @@ arith_uint256 CalculateASERT(const arith_uint256& ref_target, int64_t spacing, i
 static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params& params)
 {
     const arith_uint256 pow_limit = UintToArith256(params.powLimit);
-
-    // Testnet rule stays: a block more than two spacings after the one before may be mined at the limit.
-    // ASERT reads only the anchor's target, so such a block never changes the target of the next one.
-    if (params.fPowAllowMinDifficultyBlocks && pblock->GetBlockTime() > pindexLast->GetBlockTime() + params.nPowTargetSpacing * 2) {
-        return pow_limit.GetCompact();
-    }
-
     const CBlockIndex* anchor = pindexLast->GetAncestor(1);
 
+    // The anchor always gets the start target, before the testnet rule below: block 1 comes long after the
+    // genesis, so the rule would make it a limit block and every later target would start from the limit.
     if (anchor == nullptr) { // previous block is the genesis block, the next one is the anchor
         bool negative, overflow;
         arith_uint256 start;
@@ -85,6 +80,12 @@ static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, cons
         }
 
         return start.GetCompact();
+    }
+
+    // Testnet rule stays: a block more than two spacings after the one before may be mined at the limit.
+    // ASERT reads only the anchor's target, so such a block never changes the target of the next one.
+    if (params.fPowAllowMinDifficultyBlocks && pblock->GetBlockTime() > pindexLast->GetBlockTime() + params.nPowTargetSpacing * 2) {
+        return pow_limit.GetCompact();
     }
 
     bool negative, overflow;

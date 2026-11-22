@@ -278,6 +278,8 @@ public:
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks; the difficulty itself follows nASERTHalfLife
         consensus.nPowTargetSpacing = 60; // 1 minute
         consensus.nASERTHalfLife = 288 * 60; // per-block retarget, same as mainnet
+        // FDCX: block 1 starts at difficulty 1/4 (about 18 MH/s, one GPU), not at the very easy testnet limit.
+        consensus.nASERTStartBits = 0x1d03fffc;
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.enforce_BIP94 = false;
         consensus.fPowNoRetargeting = false;
@@ -302,10 +304,11 @@ public:
         m_assumed_blockchain_size = 1;
         m_assumed_chain_state_size = 1;
 
-        genesis = CreateGenesisBlock(1296688602, 229, 0x2000ffff, 1, 50 * COIN);
+        // FDCX: genesis of the testnet reset 2026-11-22, timed then because the per-block retarget counts from it.
+        genesis = CreateGenesisBlock(1795336056, 203, 0x2000ffff, 1, 50 * COIN);
         FDCXMineGenesisIfRequested(genesis, consensus, "testnet3");
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256{"70ddbdff26bdfa3aaf080afd3e077810cb42a0de5d83f382d629a5f369d944ba"});
+        assert(consensus.hashGenesisBlock == uint256{"bcaff5c768de17bbe84be0559143324eff609268519dca3e0bf934b870006583"});
         assert(genesis.hashMerkleRoot == uint256{"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"});
 
         // FDCX: own DNS seed name for testnet, never the mainnet seeds; it points at whichever boxes run testnet,

@@ -17,6 +17,8 @@ tracked in git until the first tagged release.
 - **Mainnet difficulty floor and start.** The lowest difficulty is 1/256 of Bitcoin's difficulty 1, so the chain
   keeps one block a minute down to about 0.3 MH/s; block 1 starts at difficulty 1 (`nASERTStartBits`), about
   72 MH/s, independent of the genesis block's bits.
+- **New testnet genesis** (`bcaff5c7…`, 2026-11-22) so the per-block retarget counts from a current time;
+  testnet block 1 starts at difficulty 1/4, also when it comes more than two minutes after the genesis.
 - **PoW: SHA-256d → FDCXHash.** `CBlockHeader::GetPoWHash()` and the consensus check sites route
   through **FDCXHash** — a FishHash-family algorithm (BLAKE3 + the FishHash mix), in the
   `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0) and regression-checked by `fdcxhash_selftest`. The coin-specific
