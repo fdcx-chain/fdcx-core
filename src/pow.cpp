@@ -59,9 +59,10 @@ arith_uint256 CalculateASERT(const arith_uint256& ref_target, int64_t spacing, i
     return next_target;
 }
 
-// FDCX: target of the next block with the per-block retarget. Block 1 is the anchor: it gets the target of the
-// genesis block (at most the limit), and every later block is measured against its target and the time of the
-// genesis block, as in the aserti3-2d spec; the miner of block 1 can not move that time.
+// FDCX: target of the next block with the per-block retarget. Block 1 is the anchor: it gets nASERTStartBits
+// (or the target of the genesis block when that is 0, at most the limit), and every later block is measured
+// against its target and the time of the genesis block, as in the aserti3-2d spec; the miner of block 1 can not
+// move that time.
 static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params& params)
 {
     const arith_uint256 pow_limit = UintToArith256(params.powLimit);
@@ -77,7 +78,7 @@ static unsigned int GetNextASERTWorkRequired(const CBlockIndex* pindexLast, cons
     if (anchor == nullptr) { // previous block is the genesis block, the next one is the anchor
         bool negative, overflow;
         arith_uint256 start;
-        start.SetCompact(pindexLast->nBits, &negative, &overflow);
+        start.SetCompact(params.nASERTStartBits != 0 ? params.nASERTStartBits : pindexLast->nBits, &negative, &overflow);
 
         if (negative || overflow || start == 0 || start > pow_limit) {
             start = pow_limit;

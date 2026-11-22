@@ -141,10 +141,15 @@ public:
         consensus.CSVHeight = 1;
         consensus.SegwitHeight = 1;
         consensus.MinBIP9WarningHeight = 0;
-        consensus.powLimit = uint256{"00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
+        // FDCX: floor at difficulty 1/256 (compact 0x1e00ffff): one block a minute at about 0.3 MH/s, so the chain
+        // keeps moving even if nearly all miners leave.
+        consensus.powLimit = uint256{"000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks; the difficulty itself follows nASERTHalfLife
         consensus.nPowTargetSpacing = 60; // 1 minute
         consensus.nASERTHalfLife = 288 * 60; // per-block retarget; 288 blocks like Bitcoin Cash, 4.8 hours at 1 minute
+        // FDCX: block 1 starts at difficulty 1, about 72 MH/s for one block a minute (2-3 GPUs at launch); a start
+        // too easy would let a crowd mine hundreds of cheap blocks before the retarget catches up.
+        consensus.nASERTStartBits = 0x1d00ffff;
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.enforce_BIP94 = false;
         consensus.fPowNoRetargeting = false;

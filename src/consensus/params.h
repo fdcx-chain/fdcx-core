@@ -128,6 +128,11 @@ struct Params {
      * in seconds. 0 keeps the Bitcoin retarget every DifficultyAdjustmentInterval() blocks.
      */
     int64_t nASERTHalfLife{0};
+    /**
+     * FDCX: compact target of block 1, the start of the per-block retarget. 0 takes the genesis block's nBits; a
+     * separate value lets the genesis be mined easily while block 1 starts near the launch hashrate.
+     */
+    uint32_t nASERTStartBits{0};
     std::chrono::seconds PowTargetSpacing() const
     {
         return std::chrono::seconds{nPowTargetSpacing};
