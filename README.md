@@ -11,12 +11,9 @@ Ticker **FDCX** · name **FearDC** · pure PoW currency (no premine, no dev tax,
 Proof-of-work: FDCXHash
 -----------------------
 
-FDCX replaces SHA-256d with **FDCXHash** — a FishHash-family, memory-hard algorithm
-(Ethash-lineage DAG + BLAKE3) with a **coin-specific light-cache seed**
-(`SHA-256("FDCXHash v1")`). The custom seed puts FDCX off the stock-FishHash rental market, so
-off-the-shelf miners and rented hashpower can't mine it — a normal person with a GPU has a real
-early shot. Implementation: [`src/fdcx-hash/`](src/fdcx-hash) (linked by the node, miner and
-pool as the single source of truth).
+FDCX replaces SHA-256d with **FDCXHash**, a memory-hard algorithm made for graphics cards: a
+normal person with a GPU has a real early shot. Implementation: [`src/fdcx-hash/`](src/fdcx-hash)
+(linked by the node, miner and pool as the single source of truth).
 
 Network parameters
 ------------------

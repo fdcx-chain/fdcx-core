@@ -1,4 +1,4 @@
-// Copyright (c) 2026-present The FearDC developers
+// Copyright (c) 2026-present FearDC Team
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
