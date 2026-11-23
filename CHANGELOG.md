@@ -31,8 +31,11 @@ tracked in git until the first tagged release.
   back from its own disk are not hashed with FDCXHash again; the block hash proves they are the checked ones.
 - **Own names next to Bitcoin Core.** Windows installer `fdcx-win64-setup.exe` into `Program Files\FearDC Core` with the
   `fdcx:` link handler, macOS `FearDC-Qt.app` (`net.feardc.FearDC-Qt`), start-on-login as `FearDC Core.lnk` / `fdcx.desktop`.
+- **Wallet defaults.** Sending works on a chain without fee estimates (fallback fee 1 fearcent/vB); new mainnet wallets
+  derive at SLIP-44 coin type 3327 (`m/84h/3327h/0h`, like the FearDC wallet), testnet and regtest stay at 1h.
 - **FDCX texts.** Bug reports go to `github.com/fdcx-chain/fdcx-core/issues`; RPC help and errors say FDCX address,
-  fearcents and FDCX network; Windows readme, `contrib/init/fdcxd.service` and the `fdcx.conf` example generator are FDCX's.
+  fearcents and FDCX network; `-help` lists only mainnet, testnet and regtest (Bitcoin's testnet4 and signet
+  only with `-help-debug`), the Tor onion target is P2P+2 (3329, testnet 13329) clear of the RPC port; Windows readme, `contrib/init/fdcxd.service` and the `fdcx.conf` example generator are FDCX's.
 - **Peer discovery is DNS-only.** Mainnet resolves `seed-base`, `seed-phobos` and
   `seed-deimos.feardc.net`, testnet its own `testnet-seed.feardc.net` (`vSeeds`); there are no hardcoded fixed-seed IPs, so a change of
   hosting provider never needs a client update. All Bitcoin DNS and fixed seeds are gone — a node

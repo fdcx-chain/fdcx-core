@@ -52,6 +52,6 @@ const CBaseChainParams& BaseParams();
 void SelectBaseParams(ChainType chain);
 
 /** List of possible chain / network names  */
-#define LIST_CHAIN_NAMES "main, test, testnet4, signet, regtest"
+#define LIST_CHAIN_NAMES "main, test, regtest" // FDCX: testnet4 and signet are Bitcoin networks FDCX does not run, they stay in the code only
 
 #endif // BITCOIN_CHAINPARAMSBASE_H
