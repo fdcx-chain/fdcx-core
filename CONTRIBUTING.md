@@ -1,6 +1,12 @@
 Contributing to Bitcoin Core
 ============================
 
+> **FDCX:** FearDC Core is a fork of Bitcoin Core. Bug reports and pull requests for FDCX go to
+> [github.com/fdcx-chain/fdcx-core](https://github.com/fdcx-chain/fdcx-core); the guidelines below
+> are Bitcoin Core's and apply here the same way. A fix that is not about FDCX (consensus code,
+> wallet or networking shared with Bitcoin) belongs to Bitcoin Core first and comes here with the
+> next merge. Security issues: see [SECURITY.md](SECURITY.md).
+
 The Bitcoin Core project operates an open contributor model where anyone is
 welcome to contribute towards development in the form of peer review, testing
 and patches. This document explains the practical process and guidelines for

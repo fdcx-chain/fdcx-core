@@ -27,31 +27,35 @@ Network parameters
 | Block time | 1 minute |
 | Max supply | 3,335,442,368 FDCX |
 | P2P / RPC port | 3327 / 3328 (mainnet) · 13327 / 13328 (testnet) |
-| Binaries | `fdcxd`, `fdcx-cli` (config `fdcx.conf`, data dir `~/.fdcx`) |
+| Binaries | `fdcxd`, `fdcx-cli`, GUI `fdcx-qt` (FearDC Core); config `fdcx.conf`, data dir `~/.fdcx` |
 
 > Status: **testnet is live.** Mainnet genesis + launch are pending.
 
 Build
 -----
 
-The node builds with CMake on Linux, macOS and Windows — see the
-[`doc/build-*.md`](/doc) guides (unchanged from the upstream toolchain). It produces `fdcxd`
-(daemon) and `fdcx-cli`.
+See **[COMPILE-FDCX.md](COMPILE-FDCX.md)**: Linux and Windows (cross-compiled, with the
+installer and zip) through `depends`. Bitcoin Core's own build guides stay in
+[`doc/build-*.md`](/doc). It produces `fdcxd` (daemon), `fdcx-cli`, `fdcx-qt` and the other
+`fdcx-*` tools.
 
 Components
 ----------
 
-| Path | What |
+| Repository | What |
 | --- | --- |
-| (repo root) | The node — `fdcxd` / `fdcx-cli`, consensus, wallet, GUI |
-| [`src/fdcx-hash/`](src/fdcx-hash) | FDCXHash proof-of-work library |
-| [`src/fdcx-miner/`](src/fdcx-miner) | `fdcxminer` — OpenCL GPU miner ([README](src/fdcx-miner/README.md)) |
-| [`src/fdcx-pool/`](src/fdcx-pool) | `fdcxpool` — mining pool + stratum server ([README](src/fdcx-pool/README.md)) |
+| this one | The node — `fdcxd` / `fdcx-cli` / `fdcx-qt`, consensus, wallet, GUI |
+| [fdcx-hash](https://github.com/fdcx-chain/fdcx-hash) | FDCXHash proof-of-work library, here as the submodule [`src/fdcx-hash/`](src/fdcx-hash) |
+| [fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) | `fdcxminer` — OpenCL GPU miner |
+| [fdcx-pool](https://github.com/fdcx-chain/fdcx-pool) | `fdcxpool` — mining pool + stratum server with PPLNS payout |
+| [fdcx-explorer](https://github.com/fdcx-chain/fdcx-explorer) | Block explorer and the wallet API of the FearDC client |
+| [fdcx-electrs](https://github.com/fdcx-chain/fdcx-electrs) | Electrum server, the address index of the explorer |
+| [fdcx-dcrelay](https://github.com/fdcx-chain/fdcx-dcrelay) | Relay for FDCX address checks between FearDC clients that can not reach each other |
 
 License & provenance
 --------------------
 
 Released under the MIT license — see [COPYING](COPYING). FDCX is a fork of Bitcoin Core; the
-upstream project README is preserved as [README-BITCOINCORE.md](README-BITCOINCORE.md), and
+upstream project README is preserved as [BITCOINCORE.md](BITCOINCORE.md), and
 upstream documentation lives in the [doc folder](/doc). The fork's own history is in
 [CHANGELOG.md](CHANGELOG.md).
