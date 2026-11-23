@@ -2862,8 +2862,19 @@ void PeerManagerImpl::SendBlockTransactions(CNode& pfrom, Peer& peer, const CBlo
 
 bool PeerManagerImpl::CheckHeadersPoW(const std::vector<CBlockHeader>& headers, Peer& peer)
 {
+    // FDCX: FDCXHash takes milliseconds per header, so a peer resending known headers of the chain could keep
+    // this thread busy for seconds per message; a header the node has already passed this check when it came
+    // first (same hash = same 80 bytes), so only headers new to the node are hashed.
+    std::vector<CBlockHeader> new_headers;
+    {
+        LOCK(cs_main);
+        for (const auto& header : headers) {
+            if (!m_chainman.m_blockman.LookupBlockIndex(header.GetHash())) new_headers.push_back(header);
+        }
+    }
+
     // Do these headers have proof-of-work matching what's claimed?
-    if (!HasValidProofOfWork(headers, m_chainparams.GetConsensus())) {
+    if (!HasValidProofOfWork(new_headers, m_chainparams.GetConsensus())) { // FDCX: only headers new to the node
         Misbehaving(peer, "header with invalid proof of work");
         return false;
     }

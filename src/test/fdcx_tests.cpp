@@ -3,13 +3,16 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 // FDCX: tests of the FDCX rules (emission, network identity, genesis, difficulty floor and start, per-block
-// retarget). Bitcoin's own tests stay unchanged so upstream merges stay clean; the ones that expect Bitcoin
+// retarget, proof of work checked once per block read). Bitcoin's own tests stay unchanged so upstream merges stay clean; the ones that expect Bitcoin
 // values are listed as known failures outside the repo.
 
 #include <arith_uint256.h>
 #include <chain.h>
 #include <chainparams.h>
 #include <consensus/amount.h>
+#include <flatfile.h>
+#include <node/blockstorage.h>
+#include <node/kernel_notifications.h>
 #include <pow.h>
 #include <primitives/block.h>
 #include <test/util/setup_common.h>
@@ -208,6 +211,33 @@ BOOST_AUTO_TEST_CASE(fdcx_asert_testnet_rules)
     const unsigned int expected = CalculateASERT(start, spacing, blocks[2].nTime - genesis_time, 1, pow_limit, consensus.nASERTHalfLife).GetCompact();
     BOOST_CHECK_EQUAL(GetNextWorkRequired(&blocks[2], &next, consensus), expected);
     BOOST_CHECK(expected != pow_limit.GetCompact());
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_readblock_pow_once)
+{
+    // a block read from own disk with its expected hash is not hashed with FDCXHash again, without one it is
+    node::KernelNotifications notifications{Assert(m_node.shutdown_request), m_node.exit_status, *Assert(m_node.warnings)};
+    node::BlockManager::Options blockman_opts{
+        .chainparams = Params(),
+        .blocks_dir = m_args.GetBlocksDirPath(),
+        .notifications = notifications,
+        .block_tree_db_params = DBParams{
+            .path = m_args.GetDataDirNet() / "blocks" / "index",
+            .cache_bytes = 0,
+        },
+    };
+    node::BlockManager blockman{*Assert(m_node.shutdown_signal), blockman_opts};
+
+    CBlock block; // header of zeros: its proof of work fails
+    block.nVersion = 1;
+
+    LOCK(::cs_main);
+    const FlatFilePos pos{blockman.WriteBlock(block, /*nHeight=*/1)};
+    CBlock read_block;
+    BOOST_CHECK(blockman.ReadBlock(read_block, pos, block.GetHash()));
+    BOOST_CHECK_EQUAL(read_block.GetHash(), block.GetHash());
+    BOOST_CHECK(!blockman.ReadBlock(read_block, pos, {}));
+    BOOST_CHECK(!blockman.ReadBlock(read_block, pos, uint256::ONE));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

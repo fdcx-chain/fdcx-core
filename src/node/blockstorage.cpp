@@ -145,8 +145,11 @@ bool BlockTreeDB::LoadBlockIndexGuts(const Consensus::Params& consensusParams, s
                 pindexNew->nStatus        = diskindex.nStatus;
                 pindexNew->nTx            = diskindex.nTx;
 
-                if (!CheckProofOfWork(pindexNew->GetBlockHeader().GetPoWHash(), pindexNew->nBits, consensusParams)) {
-                    LogError("%s: CheckProofOfWork failed: %s\n", __func__, pindexNew->ToString());
+                // FDCX: no FDCXHash here, it takes milliseconds per header and every start would hash the whole chain
+                // again (about 40 minutes per year of blocks). Each entry passed it when its header came first; the
+                // entry is stored under its block hash, so a damaged field gives another hash and is refused here.
+                if (key.second != pindexNew->GetBlockHash()) {
+                    LogError("%s: block index entry does not match its hash: %s\n", __func__, pindexNew->ToString());
                     return false;
                 }
 
@@ -1068,7 +1071,9 @@ bool BlockManager::ReadBlock(CBlock& block, const FlatFilePos& pos, const std::o
     const auto block_hash{block.GetHash()};
 
     // Check the header
-    if (!CheckProofOfWork(block.GetPoWHash(), block.nBits, GetConsensus())) {
+    // FDCX: with an expected hash the check below proves this is the block whose proof of work was checked when
+    // it came, FDCXHash (milliseconds) is needed only for a block read without one
+    if (!expected_hash && !CheckProofOfWork(block.GetPoWHash(), block.nBits, GetConsensus())) {
         LogError("Errors in block header at %s while reading block", pos.ToString());
         return false;
     }
