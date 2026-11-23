@@ -88,7 +88,7 @@ set -o errexit -o pipefail
         *mingw*)
             # Make the installer
             cmake -D BIN_DIR="${INSTALLPATH}/bin" -D LIBEXEC_DIR="${INSTALLPATH}/libexec" -P build/GenerateWindowsInstaller.cmake
-            mv build/bitcoin-win64-setup.exe "${OUTDIR}/${DISTNAME}-win64-setup-unsigned.exe"
+            mv build/fdcx-win64-setup.exe "${OUTDIR}/${DISTNAME}-win64-setup-unsigned.exe" # FDCX: own installer name
 
             cp -rf --target-directory=. contrib/windeploy
             (
@@ -107,7 +107,7 @@ set -o errexit -o pipefail
             ;;
         *darwin*)
             cmake --build build --target deploy
-            mv build/dist/bitcoin-macos-app.zip "${OUTDIR}/${DISTNAME}-${HOST}-unsigned.zip"
+            mv build/dist/fdcx-macos-app.zip "${OUTDIR}/${DISTNAME}-${HOST}-unsigned.zip" # FDCX: own zip name
             mkdir -p "unsigned-app-${HOST}"
             cp  --target-directory="unsigned-app-${HOST}" \
                 contrib/macdeploy/detached-sig-create.sh

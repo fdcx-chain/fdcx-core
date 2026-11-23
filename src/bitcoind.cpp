@@ -144,14 +144,14 @@ static bool ProcessInitCommands(interfaces::Init& init, ArgsManager& args)
             strUsage += exe_name;
         }
         strUsage += "\n";
-        strUsage += "Based on Bitcoin Core v31.1.0\n";
+        strUsage += "Based on Bitcoin Core v32.1.0\n"; // FDCX: the upstream release of the last merge, set on every merge
 
         if (args.GetBoolArg("-version", false)) {
             strUsage += FormatParagraph(LicenseInfo());
         } else {
             strUsage += "\n"
-                "The " CLIENT_NAME " daemon (fdcxd) is a headless program that connects to the Bitcoin network to validate and relay transactions and blocks, as well as relaying addresses.\n\n"
-                "It provides the backbone of the Bitcoin network and its RPC, REST and ZMQ services can provide various transaction, block and address-related services.\n\n"
+                "The " CLIENT_NAME " daemon (fdcxd) is a headless program that connects to the FDCX network to validate and relay transactions and blocks, as well as relaying addresses.\n\n"
+                "It provides the backbone of the FDCX network and its RPC, REST and ZMQ services can provide various transaction, block and address-related services.\n\n"
                 "There is an optional wallet component which provides transaction services.\n\n"
                 "It can be used in a headless environment or as part of a server setup.\n"
                 "\n"

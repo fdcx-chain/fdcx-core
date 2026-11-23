@@ -2,14 +2,15 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
-// FDCX: tests of the FDCX rules (emission, network identity, genesis, difficulty floor and start, per-block
-// retarget, proof of work checked once per block read). Bitcoin's own tests stay unchanged so upstream merges stay clean; the ones that expect Bitcoin
-// values are listed as known failures outside the repo.
+// FDCX: tests of the FDCX rules (FDCXHash known answer, emission, network identity, genesis, difficulty floor and
+// start, per-block retarget, proof of work checked once per block read). Bitcoin's own tests stay unchanged so upstream
+// merges stay clean; the ones that expect Bitcoin values are listed as known failures outside the repo.
 
 #include <arith_uint256.h>
 #include <chain.h>
 #include <chainparams.h>
 #include <consensus/amount.h>
+#include <fdcx-hash/fdcxhash.h>
 #include <flatfile.h>
 #include <node/blockstorage.h>
 #include <node/kernel_notifications.h>
@@ -18,6 +19,7 @@
 #include <test/util/setup_common.h>
 #include <uint256.h>
 #include <util/chaintype.h>
+#include <util/strencodings.h>
 #include <validation.h>
 
 #include <boost/test/unit_test.hpp>
@@ -42,6 +44,17 @@ void MakeChain(std::vector<CBlockIndex>& blocks, uint32_t start_time, int64_t sp
 } // namespace
 
 BOOST_FIXTURE_TEST_SUITE(fdcx_tests, BasicTestingSetup)
+
+BOOST_AUTO_TEST_CASE(fdcx_hash_known_answer)
+{
+    // FDCXHash with the light cache the node uses (seed SHA-256("FDCXHash v1")) gives the digest pinned in
+    // src/fdcx-hash/fdcxhash_selftest.cpp; a change of seed or algorithm is a hard fork and must fail here
+    const std::string msg{"the quick brown fox jumps over the lazy dog"};
+    const FDCXHash::fdcxhash_context* ctx = FDCXHash::get_context(/*full=*/false);
+    uint8_t out[32];
+    FDCXHash::hash(out, ctx, reinterpret_cast<const uint8_t*>(msg.data()), msg.size());
+    BOOST_CHECK_EQUAL(HexStr(out), "cf1263e09f9db74b3f11f908004106860ce4abfb0a9bdf740bb3f06177e454e9");
+}
 
 BOOST_AUTO_TEST_CASE(fdcx_emission)
 {

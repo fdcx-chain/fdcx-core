@@ -115,8 +115,8 @@ static int AppInitRawTx(int argc, char* argv[])
             strUsage += FormatParagraph(LicenseInfo());
         } else {
             strUsage += "\n"
-                "The fdcx-tx tool is used for creating and modifying bitcoin transactions.\n\n"
-                "fdcx-tx can be used with \"<hex-tx> [commands]\" to update a hex-encoded bitcoin transaction, or with \"-create [commands]\" to create a hex-encoded bitcoin transaction.\n"
+                "The fdcx-tx tool is used for creating and modifying FDCX transactions.\n\n"
+                "fdcx-tx can be used with \"<hex-tx> [commands]\" to update a hex-encoded FDCX transaction, or with \"-create [commands]\" to create a hex-encoded FDCX transaction.\n"
                 "\n"
                 "Usage: fdcx-tx [options] <hex-tx> [commands]\n"
                 "or:    fdcx-tx [options] -create [commands]\n"

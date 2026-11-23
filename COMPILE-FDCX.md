@@ -72,6 +72,25 @@ cmake --build build-win -j"$(nproc)"
 
 Output in `build-win/bin/`: `fdcxd.exe`, `fdcx-cli.exe`, `fdcx-qt.exe`, …
 
+### Windows release: installer and zip
+
+A release ships both, like Bitcoin Core: `fdcx-win64-setup.exe` (Start menu, uninstaller, `fdcx:` links) and a zip of
+the same programs for servers and portable use. The installer target (`deploy`) packs `test_bitcoin.exe` too, so it
+exists only when the tests are built: a release `build-win` is configured with `-DBUILD_TESTS=ON`. It needs NSIS and zip:
+
+```bash
+sudo apt install nsis zip
+cmake -B build-win --toolchain depends/x86_64-w64-mingw32/toolchain.cmake \
+      -DBUILD_GUI=ON -DWITH_ZMQ=ON -DENABLE_IPC=OFF -DBUILD_TESTS=ON -DWITH_USDT=OFF
+cmake --build build-win -j"$(nproc)"
+cmake --build build-win --target deploy
+(cd build-win/release && zip -9 ../fdcx-win64.zip *.exe)
+```
+
+`deploy` strips copies of all programs into `build-win/release/` and makes `build-win/fdcx-win64-setup.exe`; the
+zip is made from the same stripped copies. Rename both with the version before publishing. The programs in
+`build-win/bin/` keep their symbols for the sidecars below.
+
 ## Symbols & stripping for distribution
 
 The build is `RelWithDebInfo`, so **every** binary carries debug symbols (not just `fdcx-qt` — that's

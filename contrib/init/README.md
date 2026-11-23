@@ -1,3 +1,5 @@
+FDCX: `fdcxd.service` is the systemd unit for fdcxd (install steps inside); the files below are Bitcoin Core's.
+
 Sample configuration files for:
 ```
 systemd: bitcoind.service

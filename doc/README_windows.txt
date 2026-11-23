@@ -1,23 +1,26 @@
-Bitcoin Core
-=============
+FearDC Core
+===========
 
 Intro
 -----
-Bitcoin is a free open source peer-to-peer electronic cash system that is
-completely decentralized, without the need for a central server or trusted
-parties.  Users hold the crypto keys to their own money and transact directly
-with each other, with the help of a P2P network to check for double-spending.
+FearDC Core is the full node and wallet of FDCX, the coin of FearDC.
+It is a fork of Bitcoin Core with its own proof of work (FDCXHash),
+one block per minute and 64 FDCX per block. Users hold the keys to
+their own coins and pay each other directly, the P2P network checks
+every payment.
 
 
 Setup
 -----
-Unpack the files into a directory and run bitcoin-qt.exe.
+After installing, start FearDC Core from the Start menu. From the zip,
+unpack the files into a folder and run fdcx-qt.exe.
 
-Bitcoin Core is the original Bitcoin client and it builds the backbone of the network.
-However, it downloads and stores the entire history of Bitcoin transactions;
-depending on the speed of your computer and network connection, the synchronization
-process can take anywhere from a few hours to a day or more.
+FearDC Core downloads and checks the whole FDCX block chain. Depending
+on the speed of your computer and network connection, the first
+synchronization can take a while. Your wallet and the block chain are
+in %LOCALAPPDATA%\FDCX; keep a backup of your wallet.
 
-See the bitcoin wiki at:
-  https://en.bitcoin.it/wiki/Main_Page
-for more help and information.
+More help and information:
+  https://feardc.net/
+Report bugs:
+  https://github.com/fdcx-chain/fdcx-core/issues

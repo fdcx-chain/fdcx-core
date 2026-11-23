@@ -33,17 +33,18 @@
   <key>CFBundleSignature</key>
   <string>????</string>
 
+  <!-- FDCX: own name and bundle id, macOS must never take FearDC Core for Bitcoin Core -->
   <key>CFBundleExecutable</key>
-  <string>Bitcoin-Qt</string>
+  <string>FearDC-Qt</string>
 
   <key>CFBundleName</key>
-  <string>Bitcoin-Qt</string>
+  <string>FearDC-Qt</string>
 
   <key>LSHasLocalizedDisplayName</key>
   <true/>
 
   <key>CFBundleIdentifier</key>
-  <string>org.bitcoinfoundation.Bitcoin-Qt</string>
+  <string>net.feardc.FearDC-Qt</string>
 
   <key>CFBundleURLTypes</key>
   <array>
@@ -51,7 +52,7 @@
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>CFBundleURLName</key>
-      <string>org.bitcoin.BitcoinPayment</string>
+      <string>net.feardc.FDCXPayment</string>
       <key>CFBundleURLSchemes</key>
       <array>
         <string>fdcx</string>
