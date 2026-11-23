@@ -33,7 +33,7 @@ tracked in git until the first tagged release.
   `fdcx:` link handler, macOS `FearDC-Qt.app` (`net.feardc.FearDC-Qt`), start-on-login as `FearDC Core.lnk` / `fdcx.desktop`.
 - **Wallet defaults.** Sending works on a chain without fee estimates (fallback fee 1 fearcent/vB); new mainnet wallets
   derive at SLIP-44 coin type 3327 (`m/84h/3327h/0h`, like the FearDC wallet), testnet and regtest stay at 1h.
-- **FDCX texts.** Bug reports go to `github.com/fdcx-chain/fdcx-core/issues`; RPC help and errors say FDCX address,
+- **FDCX texts.** Bug reports go to `github.com/fdcx-chain/fdcx-core/issues`, security reports to FDCX (`SECURITY.md`); RPC help and errors say FDCX address,
   fearcents and FDCX network; `-help` lists only mainnet, testnet and regtest (Bitcoin's testnet4 and signet
   only with `-help-debug`), the Tor onion target is P2P+2 (3329, testnet 13329) clear of the RPC port; Windows readme, `contrib/init/fdcxd.service` and the `fdcx.conf` example generator are FDCX's.
 - **Peer discovery is DNS-only.** Mainnet resolves `seed-base`, `seed-phobos` and

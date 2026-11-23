@@ -2,19 +2,14 @@
 
 ## Supported Versions
 
-See our website for versions of Bitcoin Core that are currently supported with
-security updates: https://bitcoincore.org/en/lifecycle/#schedule
+Security fixes go into the latest release of FearDC Core. Please update to it before reporting.
 
 ## Reporting a Vulnerability
 
-To report security issues send an email to security@bitcoincore.org (not for support).
+Please report security issues in FearDC Core (fdcxd, fdcx-qt, fdcx-cli and the other programs)
+privately, by email to webmaster@feardc.net, rather than opening a public issue (not for support).
+Include enough detail to reproduce, and allow time for a fix before any public disclosure.
 
-The following keys may be used to communicate sensitive information to developers:
-
-| Name | Fingerprint |
-|------|-------------|
-| Michael Ford | E777 299F C265 DD04 7930  70EB 944D 35F9 AC3D B76A |
-| Ava Chow | 1528 1230 0785 C964 44D3  334D 1756 5732 E08E 5E41 |
-| Niklas Gögge | 2CBB F208 E594 BF43 9B5F 276C 7465 CFFF 6793 242E |
-
-You can import a key by running the following command with that individual’s fingerprint: `gpg --keyserver hkps://keys.openpgp.org --recv-keys "<fingerprint>"` Ensure that you put quotes around fingerprints containing spaces.
+FearDC Core is a fork of Bitcoin Core. A vulnerability that also affects Bitcoin Core should
+additionally be reported to its developers, as described in Bitcoin Core's security policy:
+https://github.com/bitcoin/bitcoin/blob/master/SECURITY.md
