@@ -68,7 +68,7 @@ cmake -B build-win --toolchain depends/x86_64-w64-mingw32/toolchain.cmake \
 cmake --build build-win -j"$(nproc)"
 ```
 
-No `-DWITH_USDT` here: USDT tracing is Linux-only (needs `sys/sdt.h`), so it's a Linux-build flag only.
+`-DWITH_USDT=OFF` here: USDT tracing is Linux-only (needs `sys/sdt.h`), so it's a Linux-build flag only.
 
 Output in `build-win/bin/`: `fdcxd.exe`, `fdcx-cli.exe`, `fdcx-qt.exe`, …
 

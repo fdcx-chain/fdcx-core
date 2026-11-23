@@ -235,7 +235,7 @@ BOOST_AUTO_TEST_CASE(fdcx_readblock_pow_once)
     const FlatFilePos pos{blockman.WriteBlock(block, /*nHeight=*/1)};
     CBlock read_block;
     BOOST_CHECK(blockman.ReadBlock(read_block, pos, block.GetHash()));
-    BOOST_CHECK_EQUAL(read_block.GetHash(), block.GetHash());
+    BOOST_CHECK(read_block.GetHash() == block.GetHash());
     BOOST_CHECK(!blockman.ReadBlock(read_block, pos, {}));
     BOOST_CHECK(!blockman.ReadBlock(read_block, pos, uint256::ONE));
 }
