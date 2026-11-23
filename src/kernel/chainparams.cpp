@@ -13,7 +13,6 @@
 #include <kernel/messagestartchars.h>
 #include <primitives/block.h>
 #include <primitives/transaction.h>
-#include <pow.h>
 #include <script/interpreter.h>
 #include <script/script.h>
 #include <script/verify_flags.h>
@@ -26,8 +25,6 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <iterator>
 #include <map>
@@ -102,24 +99,6 @@ void CChainParams::ApplyDeploymentOptions(const DeploymentOptions& opts)
         consensus.vDeployments[deployment_pos].nTimeout = version_bits_params.timeout;
         consensus.vDeployments[deployment_pos].min_activation_height = version_bits_params.min_activation_height;
     }
-}
-
-// TEMP genesis miner (env-gated). With FDCX_MINE_GENESIS=1 set, brute-forces a nonce whose
-// FDCXHash meets the target, prints nTime/nNonce/hashes to stderr, then the genesis assert below
-// trips (expected). Hardcode the printed nNonce + hashGenesisBlock and unset the env to boot.
-static void FDCXMineGenesisIfRequested(CBlock& genesis, const Consensus::Params& consensus, const char* net)
-{
-    if (std::getenv("FDCX_MINE_GENESIS") == nullptr) return;
-    while (!CheckProofOfWork(genesis.GetPoWHash(), genesis.nBits, consensus)) {
-        ++genesis.nNonce;
-        if (genesis.nNonce == 0) ++genesis.nTime;
-    }
-    std::fprintf(stderr,
-        "[FDCX %s genesis] nTime=%u nNonce=%u\n  hashGenesisBlock=%s\n  powHash=%s\n  merkleRoot=%s\n",
-        net, genesis.nTime, genesis.nNonce,
-        genesis.GetHash().ToString().c_str(),
-        genesis.GetPoWHash().ToString().c_str(),
-        genesis.hashMerkleRoot.ToString().c_str());
 }
 
 /**
@@ -279,7 +258,6 @@ public:
 
         // FDCX: genesis of the testnet reset 2026-11-22, timed then because the per-block retarget counts from it.
         genesis = CreateGenesisBlock(1795336056, 203, 0x2000ffff, 1, 50 * COIN);
-        FDCXMineGenesisIfRequested(genesis, consensus, "testnet3");
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256{"bcaff5c768de17bbe84be0559143324eff609268519dca3e0bf934b870006583"});
         assert(genesis.hashMerkleRoot == uint256{"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"});
@@ -605,7 +583,6 @@ public:
         ApplyDeploymentOptions(opts.dep_opts);
 
         genesis = CreateGenesisBlock(1296688602, 4, 0x207fffff, 1, 50 * COIN);
-        FDCXMineGenesisIfRequested(genesis, consensus, "regtest");
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256{"31c66469e9ff657e736aeedfeaf172e98625bb70112e399cb72853b2f7dd4b46"});
         assert(genesis.hashMerkleRoot == uint256{"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"});
