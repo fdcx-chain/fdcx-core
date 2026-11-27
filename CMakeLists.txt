@@ -62,8 +62,8 @@ if(CLIENT_VERSION_RC GREATER 0)
   string(APPEND CLIENT_VERSION_STRING "rc${CLIENT_VERSION_RC}")
 endif()
 
-set(COPYRIGHT_HOLDERS "The %s developers")
-set(COPYRIGHT_HOLDERS_FINAL "The ${CLIENT_NAME} developers")
+set(COPYRIGHT_HOLDERS "FearDC Team")
+set(COPYRIGHT_HOLDERS_FINAL "FearDC Team")
 # FDCX: bugs of this node go to FDCX, never to Bitcoin Core
 set(CLIENT_BUGREPORT "https://github.com/fdcx-chain/fdcx-core/issues")
 

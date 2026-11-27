@@ -16,7 +16,7 @@ std::string CopyrightHolders(const std::string& strPrefix)
     // FDCX: strPrefix is the copyright symbol only (e.g. "Copyright (C) "); each line carries its own year range.
     const int fdcx_start_year = 2026;
     const auto years = [](int a, int b) { return a == b ? strprintf("%i", a) : strprintf("%i-%i", a, b); };
-    const auto copyright_devs = strprintf(_(COPYRIGHT_HOLDERS), COPYRIGHT_HOLDERS_SUBSTITUTION).translated;
+    const std::string copyright_devs{COPYRIGHT_HOLDERS};
     std::string strCopyrightHolders = strPrefix + years(fdcx_start_year, COPYRIGHT_YEAR) + " " + copyright_devs;
 
     // Keep the upstream Bitcoin Core copyright, with its own year range.
