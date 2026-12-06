@@ -160,10 +160,13 @@ public:
         m_assumed_blockchain_size = 2;
         m_assumed_chain_state_size = 1;
 
-        genesis = CreateGenesisBlock(1231006505, 2083236893, 0x1d00ffff, 1, 50 * COIN);
+        // FDCX: genesis of Day D: coinbase text is a headline of that day, its one output is OP_RETURN with 0 FDCX (no premine)
+        const char* pszTimestamp = "2026-12-06: FDCX mainnet starts a week after quantum news shook Bitcoin";
+        const CScript genesisOutputScript = CScript() << OP_RETURN;
+        genesis = CreateGenesisBlock(pszTimestamp, genesisOutputScript, 1796580000, 9658631, 0x1e00ffff, 1, 0);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256{"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f"});
-        assert(genesis.hashMerkleRoot == uint256{"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"});
+        assert(consensus.hashGenesisBlock == uint256{"6506e8ca71fe082c25d54137a2fe804abe2212a03d99ab3cb7ef1963fcc18243"});
+        assert(genesis.hashMerkleRoot == uint256{"4b2bf11fd8c9a17e65e670eef435c42a72e3ddee4936a458289b33d1ef79ea89"});
 
         // Note that of those which support the service bits prefix, most only support a subset of
         // possible options.

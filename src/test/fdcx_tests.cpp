@@ -116,6 +116,14 @@ BOOST_AUTO_TEST_CASE(fdcx_genesis)
     const CBlock& reg_genesis = reg_params->GenesisBlock();
     BOOST_CHECK_EQUAL(reg_genesis.GetHash().ToString(), "31c66469e9ff657e736aeedfeaf172e98625bb70112e399cb72853b2f7dd4b46");
     BOOST_CHECK(CheckProofOfWork(reg_genesis.GetPoWHash(), reg_genesis.nBits, reg_params->GetConsensus()));
+
+    const auto main_params = CreateChainParams(*m_node.args, ChainType::MAIN);
+    const CBlock& main_genesis = main_params->GenesisBlock();
+    BOOST_CHECK_EQUAL(main_genesis.GetHash().ToString(), "6506e8ca71fe082c25d54137a2fe804abe2212a03d99ab3cb7ef1963fcc18243");
+    BOOST_CHECK_EQUAL(main_genesis.nTime, 1796580000U);
+    BOOST_CHECK_EQUAL(main_genesis.vtx[0]->vout[0].nValue, 0);                 // no premine
+    BOOST_CHECK(main_genesis.vtx[0]->vout[0].scriptPubKey.IsUnspendable());  // OP_RETURN
+    BOOST_CHECK(CheckProofOfWork(main_genesis.GetPoWHash(), main_genesis.nBits, main_params->GetConsensus()));
 }
 
 BOOST_AUTO_TEST_CASE(fdcx_difficulty_floor_and_start)
