@@ -34,7 +34,8 @@ sudo update-alternatives --config x86_64-w64-mingw32-gcc   # choose the *-posix 
 
 ## Build flags
 
-FDCX builds with `-DBUILD_GUI=ON -DWITH_ZMQ=ON -DWITH_USDT=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF` (plus
+FDCX builds with `-DBUILD_GUI=ON -DWITH_ZMQ=ON -DWITH_USDT=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF -DBUILD_TX=ON
+-DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON` (plus
 `NO_IPC=1` for `depends`). `CMAKE_BUILD_TYPE` is `RelWithDebInfo` (the `depends` default).
 
 | Flag | Notes |
@@ -44,6 +45,7 @@ FDCX builds with `-DBUILD_GUI=ON -DWITH_ZMQ=ON -DWITH_USDT=ON -DENABLE_IPC=OFF -
 | `-DWITH_USDT=ON` | USDT tracepoints for perf/debug tracing. Optional. |
 | `-DENABLE_WALLET=ON` | Default. Wallet support. |
 | `-DBUILD_TESTS=ON` | Default. Builds `test_bitcoin`; add `-DBUILD_TESTS=OFF` for a faster build. |
+| `-DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON` | Build `fdcx-tx`, `fdcx-util`, `fdcx-wallet`. Their default follows `BUILD_TESTS`, so with `-DBUILD_TESTS=OFF` they are left out unless turned on. The installer needs `fdcx-tx` and `fdcx-wallet`. |
 | `-DENABLE_IPC=OFF` + `NO_IPC=1` | Drops the unused multiprocess binaries + Cap'n Proto. `NO_IPC=1` gates `depends` (the cmake flag alone doesn't); Windows skips it by default. |
 
 ## Linux (native host, via depends)
@@ -51,7 +53,7 @@ FDCX builds with `-DBUILD_GUI=ON -DWITH_ZMQ=ON -DWITH_USDT=ON -DENABLE_IPC=OFF -
 ```bash
 # HOST defaults to x86_64-pc-linux-gnu
 make -C depends NO_IPC=1 -j"$(nproc)"
-cmake -B build --toolchain depends/x86_64-pc-linux-gnu/toolchain.cmake -DENABLE_IPC=OFF -DBUILD_GUI=ON -DBUILD_TESTS=OFF -DWITH_ZMQ=ON -DWITH_USDT=ON
+cmake -B build --toolchain depends/x86_64-pc-linux-gnu/toolchain.cmake -DENABLE_IPC=OFF -DBUILD_GUI=ON -DBUILD_TESTS=OFF -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON -DWITH_ZMQ=ON -DWITH_USDT=ON
 cmake --build build -j"$(nproc)"
 ```
 
@@ -64,7 +66,8 @@ Use a separate build dir so it doesn't clobber the Linux `build/`:
 ```bash
 make -C depends HOST=x86_64-w64-mingw32 -j"$(nproc)"
 cmake -B build-win --toolchain depends/x86_64-w64-mingw32/toolchain.cmake \
-      -DBUILD_GUI=ON -DWITH_ZMQ=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF -DWITH_USDT=OFF
+      -DBUILD_GUI=ON -DWITH_ZMQ=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF -DWITH_USDT=OFF \
+      -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON
 cmake --build build-win -j"$(nproc)"
 ```
 
@@ -81,7 +84,8 @@ configured with `-DBUILD_TESTS=OFF`. It needs NSIS and zip:
 ```bash
 sudo apt install nsis zip
 cmake -B build-win --toolchain depends/x86_64-w64-mingw32/toolchain.cmake \
-      -DBUILD_GUI=ON -DWITH_ZMQ=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF -DWITH_USDT=OFF
+      -DBUILD_GUI=ON -DWITH_ZMQ=ON -DENABLE_IPC=OFF -DBUILD_TESTS=OFF -DWITH_USDT=OFF \
+      -DBUILD_TX=ON -DBUILD_UTIL=ON -DBUILD_WALLET_TOOL=ON
 cmake --build build-win -j"$(nproc)"
 cmake --build build-win --target deploy
 (cd build-win/release && zip -9 ../fdcx-win64.zip *.exe)
