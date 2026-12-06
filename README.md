@@ -26,7 +26,7 @@ Network parameters
 | P2P / RPC port | 3327 / 3328 (mainnet) · 13327 / 13328 (testnet) |
 | Binaries | `fdcxd`, `fdcx-cli`, GUI `fdcx-qt` (FearDC Core); config `fdcx.conf`, data dir `~/.fdcx` |
 
-> Status: **testnet is live.** Mainnet genesis + launch are pending.
+> Status: **mainnet is live since 2026-12-06**, the public testnet runs beside it.
 
 Build
 -----
