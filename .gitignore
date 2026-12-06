@@ -33,6 +33,3 @@ target/
 
 /ci/scratch/
 /fdcx/
-
-# Peek-only reference clone (unlicensed upstream) — never commit
-/fish-hash-miner/

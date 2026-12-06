@@ -47,7 +47,7 @@ BOOST_FIXTURE_TEST_SUITE(fdcx_tests, BasicTestingSetup)
 
 BOOST_AUTO_TEST_CASE(fdcx_hash_known_answer)
 {
-    // FDCXHash with the light cache the node uses (seed SHA-256("FDCXHash v1")) gives the digest pinned in
+    // FDCXHash with the light cache the node uses gives the digest pinned in
     // src/fdcx-hash/fdcxhash_selftest.cpp; a change of seed or algorithm is a hard fork and must fail here
     const std::string msg{"the quick brown fox jumps over the lazy dog"};
     const FDCXHash::fdcxhash_context* ctx = FDCXHash::get_context(/*full=*/false);

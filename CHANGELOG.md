@@ -22,11 +22,10 @@ tracked in git until the first tagged release.
 - **Mainnet starts from zero:** no minimum chain work or assumed-valid block yet, no Bitcoin UTXO snapshots
   or transaction statistics; headers-sync limits computed for 1-minute blocks. No testnet3 deprecation warning.
 - **PoW: SHA-256d → FDCXHash.** `CBlockHeader::GetPoWHash()` and the consensus check sites route
-  through **FDCXHash** — a FishHash-family algorithm (BLAKE3 + the FishHash mix), in the
+  through **FDCXHash**, in the
   `fdcx-hash` submodule at `src/fdcx-hash/` (MPL-2.0), its known-answer digest checked by `fdcx_tests` in every
-  build (and by `fdcxhash_selftest` when fdcx-hash is built alone). The coin-specific
-  light-cache seed `SHA-256("FDCXHash v1")` keeps FDCX off the stock-FishHash rental market. No
-  extra block-header fields (fixed dataset).
+  build (and by `fdcxhash_selftest` when fdcx-hash is built alone). No extra block-header
+  fields (fixed dataset).
 - **FDCXHash once per block.** Headers the node already has, its own block index at startup and blocks read
   back from its own disk are not hashed with FDCXHash again; the block hash proves they are the checked ones.
 - **Own names next to Bitcoin Core.** Windows installer `fdcx-win64-setup.exe` into `Program Files\FearDC Core` with the
