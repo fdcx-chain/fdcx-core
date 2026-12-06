@@ -15,11 +15,15 @@
 #include <interfaces/wallet.h>
 #include <key_io.h>
 #include <policy/policy.h>
+#include <script/script.h>
 #include <util/log.h>
 #include <validation.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include <QLatin1String>
 
@@ -275,6 +279,34 @@ QString TransactionDesc::toHTML(interfaces::Node& node, interfaces::Wallet& wall
     }
     if (wtx.comment) {
         strHTML += "<br><b>" + tr("Comment") + ":</b><br>" + GUIUtil::HtmlEscape(*wtx.comment, true) + "<br>";
+    }
+
+    // FDCX: message the payer put on the chain, an OP_RETURN output with one push. FearDC starts it with its payer tag,
+    // "feardc:" and 16 bytes of hash, which is left out like FearDC does; bytes that are not UTF-8 show as replacement
+    // characters, control characters as spaces, so the text stays on its lines
+    for (const CTxOut& txout : wtx.tx->vout) {
+        const CScript& script = txout.scriptPubKey;
+        CScript::const_iterator pc = script.begin();
+        opcodetype op;
+        std::vector<unsigned char> data;
+        if (!script.GetOp(pc, op) || op != OP_RETURN) continue;
+        if (!script.GetOp(pc, op, data) || op > OP_PUSHDATA4 || pc != script.end()) continue;
+
+        static constexpr std::string_view FEARDC_TAG{"feardc:"};
+        static constexpr size_t FEARDC_TAG_HASH{16};
+        size_t start = 0;
+        if (data.size() >= FEARDC_TAG.size() + FEARDC_TAG_HASH && std::equal(FEARDC_TAG.begin(), FEARDC_TAG.end(), data.begin())) {
+            start = FEARDC_TAG.size() + FEARDC_TAG_HASH;
+        }
+
+        QString text = QString::fromUtf8(reinterpret_cast<const char*>(data.data()) + start, static_cast<int>(data.size() - start));
+        for (QChar& ch : text) {
+            if (ch.category() == QChar::Other_Control) ch = QLatin1Char(' ');
+        }
+        text = text.trimmed();
+        if (!text.isEmpty()) {
+            strHTML += "<br><b>" + tr("Message") + ":</b><br>" + GUIUtil::HtmlEscape(text) + "<br>";
+        }
     }
 
     strHTML += "<b>" + tr("Transaction ID") + ":</b> " + rec->getTxHash() + "<br>";

@@ -15,7 +15,12 @@
 #endif
 
 //! Copyright string used in Windows .rc files
-#define COPYRIGHT_STR "2009-" STRINGIZE(COPYRIGHT_YEAR) " " COPYRIGHT_HOLDERS_FINAL
+// FDCX: FearDC Team years start in 2026, like CopyrightHolders()
+#if COPYRIGHT_YEAR == 2026
+#define COPYRIGHT_STR "2026 " COPYRIGHT_HOLDERS_FINAL
+#else
+#define COPYRIGHT_STR "2026-" STRINGIZE(COPYRIGHT_YEAR) " " COPYRIGHT_HOLDERS_FINAL
+#endif
 
 // Windows .rc files include this header, but they cannot cope with real C++ code.
 #if !defined(RC_INVOKED)

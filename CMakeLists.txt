@@ -64,6 +64,12 @@ endif()
 
 set(COPYRIGHT_HOLDERS "FearDC Team")
 set(COPYRIGHT_HOLDERS_FINAL "FearDC Team")
+# FDCX: years of the FearDC Team copyright in the installer and the macOS app, from 2026 like CopyrightHolders()
+if(COPYRIGHT_YEAR EQUAL 2026)
+  set(COPYRIGHT_YEARS "2026")
+else()
+  set(COPYRIGHT_YEARS "2026-${COPYRIGHT_YEAR}")
+endif()
 # FDCX: bugs of this node go to FDCX, never to Bitcoin Core
 set(CLIENT_BUGREPORT "https://github.com/fdcx-chain/fdcx-core/issues")
 
