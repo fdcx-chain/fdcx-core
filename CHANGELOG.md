@@ -42,7 +42,8 @@ tracked in git until the first tagged release.
 - **User-facing rebrand (surface only).** Fee-rate display reads `fearcent/vB` and `FDCX/kvB`
   (from `CURRENCY_ATOM`/`CURRENCY_UNIT`); the RPC help/error strings that hardcoded `sat/vB` and
   `1BTC/kvB` are updated to match. GUI and installer icon assets are renamed `bitcoin*` → `fdcx*`,
-  and the Windows GUI executable metadata is de-branded (`fdcx-qt.exe`). Internal C++ symbols,
+  and the Windows executable metadata is de-branded (`fdcx-qt.exe`, `fdcxd.exe`, `fdcx-cli.exe`, `fdcx-tx.exe`,
+  `fdcx-util.exe`, `fdcx-wallet.exe`, `fdcx.exe`). Internal C++ symbols,
   source filenames and code comments stay upstream-aligned so upstream security fixes cherry-pick
   cleanly.
 
