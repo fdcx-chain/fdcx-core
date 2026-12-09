@@ -23,7 +23,8 @@ function(install_binary_component component)
     COMPONENT ${component}
   )
   if(INSTALL_MAN AND IC_HAS_MANPAGE)
-    install(FILES ${PROJECT_SOURCE_DIR}/doc/man/${target_name}.1
+    # FDCX: the page is named like the installed program (OUTPUT_NAME, e.g. fdcxd.1), not like the target
+    install(FILES ${PROJECT_SOURCE_DIR}/doc/man/$<TARGET_FILE_BASE_NAME:${target_name}>.1
       DESTINATION ${CMAKE_INSTALL_MANDIR}/man1
       COMPONENT ${component}
     )
