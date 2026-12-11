@@ -9,13 +9,16 @@
 #include <arith_uint256.h>
 #include <chain.h>
 #include <chainparams.h>
+#include <common/signmessage.h>
 #include <consensus/amount.h>
 #include <fdcx-hash/fdcxhash.h>
 #include <flatfile.h>
+#include <key.h>
 #include <node/blockstorage.h>
 #include <node/kernel_notifications.h>
 #include <pow.h>
 #include <primitives/block.h>
+#include <test/util/common.h>
 #include <test/util/setup_common.h>
 #include <uint256.h>
 #include <util/chaintype.h>
@@ -24,6 +27,7 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -102,6 +106,33 @@ BOOST_AUTO_TEST_CASE(fdcx_network_identity)
     }
 
     BOOST_CHECK(test_params->DNSSeeds() == std::vector<std::string>{"testnet-seed.feardc.net."});
+}
+
+BOOST_AUTO_TEST_CASE(fdcx_message_signing)
+{
+    // signed messages carry FDCX's own prefix, so a Bitcoin signed message of the same key never verifies as an FDCX one
+    BOOST_CHECK_EQUAL(MESSAGE_MAGIC, "FDCX Signed Message:\n");
+
+    const std::array<unsigned char, 32> privkey_bytes{
+        0xD9, 0x7F, 0x51, 0x08, 0xF1, 0x1C, 0xDA, 0x6E,
+        0xEE, 0xBA, 0xAA, 0x42, 0x0F, 0xEF, 0x07, 0x26,
+        0xB1, 0xF8, 0x98, 0x06, 0x0B, 0x98, 0x48, 0x9F,
+        0xA3, 0x09, 0x84, 0x63, 0xC0, 0x03, 0x28, 0x66};
+    const std::string address{"FA2YR454H8VDxg2xyySSttASkeeLxeHkY6"}; // mainnet P2PKH of the key above
+    const std::string message{"Trust no one"};
+    const std::string fdcx_signature{"IOWMu4iJ/eGDJr4dHKsoP1NneFubB+bhBCZbr9VeoziHADkaYn+yE7tp7Vu8vjn9ySNTIKkx4Qo6UF7FR66/2FI="};
+    const std::string bitcoin_signature{"IPojfrX2dfPnH26UegfbGQQLrdK844DlHq5157/P6h57WyuS/Qsl+h/WSVGDF4MUi4rWSswW38oimDYfNNUBUOk="}; // util_tests
+
+    CKey privkey;
+    privkey.Set(privkey_bytes.begin(), privkey_bytes.end(), /*fCompressedIn=*/true);
+    BOOST_REQUIRE(privkey.IsValid());
+
+    std::string signature;
+    BOOST_REQUIRE(MessageSign(privkey, message, signature));
+    BOOST_CHECK_EQUAL(signature, fdcx_signature);
+
+    BOOST_CHECK_EQUAL(MessageVerify(address, fdcx_signature, message), MessageVerificationResult::OK);
+    BOOST_CHECK_EQUAL(MessageVerify(address, bitcoin_signature, message), MessageVerificationResult::ERR_NOT_SIGNED);
 }
 
 BOOST_AUTO_TEST_CASE(fdcx_genesis)

@@ -3,11 +3,22 @@
 Notable changes to the **FDCX (FearDC)** node. Upstream Bitcoin Core release notes are in
 [doc/release-notes/](doc/release-notes) and [doc/release-notes.md](doc/release-notes.md).
 
-## [Unreleased]
+## [32.1.1] - 2026-12-11
 
-Pre-release. FDCX is Bitcoin Core forked into a fresh proof-of-work currency — a custom
-ASIC-resistant PoW, its own network identity, and its own seed infrastructure. Development is
-tracked in git until the first tagged release.
+### Changed
+- **Signed messages use the prefix `FDCX Signed Message:\n`**, so a Bitcoin signed message never verifies as an FDCX one.
+  Messages signed with 32.1.0 do not verify with 32.1.1.
+- Windows program metadata carries the FDCX names (`fdcxd.exe`, `fdcx-cli.exe`, `fdcx-tx.exe`, `fdcx-util.exe`,
+  `fdcx-wallet.exe`, `fdcx.exe`); man pages are `doc/man/fdcx*.1`, made by `contrib/devtools/gen-manpages.py`.
+- fdcx-hash copyright notices.
+
+### Fixed
+- macOS app icon.
+
+## [32.1.0] - 2026-12-06
+
+FDCX is Bitcoin Core forked into a fresh proof-of-work currency — a custom
+ASIC-resistant PoW, its own network identity, and its own seed infrastructure.
 
 ### Changed
 - **Merged Bitcoin Core v32.1.**
@@ -42,9 +53,7 @@ tracked in git until the first tagged release.
 - **User-facing rebrand (surface only).** Fee-rate display reads `fearcent/vB` and `FDCX/kvB`
   (from `CURRENCY_ATOM`/`CURRENCY_UNIT`); the RPC help/error strings that hardcoded `sat/vB` and
   `1BTC/kvB` are updated to match. GUI and installer icon assets are renamed `bitcoin*` → `fdcx*`,
-  and the Windows executable metadata is de-branded (`fdcx-qt.exe`, `fdcxd.exe`, `fdcx-cli.exe`, `fdcx-tx.exe`,
-  `fdcx-util.exe`, `fdcx-wallet.exe`, `fdcx.exe`). Man pages are `doc/man/fdcx*.1`, made from the FDCX programs
-  by `contrib/devtools/gen-manpages.py`. Internal C++ symbols,
+  and the Windows GUI executable metadata is de-branded (`fdcx-qt.exe`). Internal C++ symbols,
   source filenames and code comments stay upstream-aligned so upstream security fixes cherry-pick
   cleanly.
 
